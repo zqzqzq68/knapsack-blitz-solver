@@ -170,26 +170,32 @@ def solve_case(items, cap):
 def _locate_io():
     """Return (input_path, output_path) for the /input /output layout.
 
-    Falls back to (None, None), meaning standard input / standard
-    output, when there is no /input directory or it is empty.
+    The harness names the directories in MAKEFUN_INPUT_DIR and
+    MAKEFUN_OUTPUT_DIR (in a container those are /input and /output;
+    under the local process driver they are host staging paths), so
+    those variables win over the literal paths. Falls back to
+    (None, None), meaning standard input / standard output, when
+    there is no input directory or it is empty.
     """
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     try:
-        names = os.listdir("/input")
+        names = os.listdir(in_dir)
     except OSError:
         return None, None
     if not names:
         return None, None
     name = sorted(names)[0]
-    in_path = os.path.join("/input", name)
+    in_path = os.path.join(in_dir, name)
     if name.endswith(".in"):
         out_name = name[:-3] + ".out"
     else:
         out_name = name + ".out"
     try:
-        os.makedirs("/output", exist_ok=True)
+        os.makedirs(out_dir, exist_ok=True)
     except OSError:
         pass
-    return in_path, os.path.join("/output", out_name)
+    return in_path, os.path.join(out_dir, out_name)
 
 
 def main():
